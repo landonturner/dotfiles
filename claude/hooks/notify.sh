@@ -28,7 +28,7 @@ if [ -n "${TMUX_PANE:-}" ]; then
     -title 'Claude Code' \
     -subtitle "$label" \
     -message "$msg" \
-    "${sound_args[@]}" \
+    ${sound_args[@]+"${sound_args[@]}"} \
     -activate "$TERMINAL_BUNDLE" \
     -execute "$TMUX select-window -t '$target'" \
     -group "claude-$target" >/dev/null 2>&1
@@ -54,9 +54,9 @@ elif [ -n "${REX_BLOCK:-}" ]; then
     -title 'Claude Code' \
     -subtitle "${label:-Rex}" \
     -message "$msg" \
-    "${sound_args[@]}" \
+    ${sound_args[@]+"${sound_args[@]}"} \
     -execute "'$HOME/.claude/hooks/rex-jump.sh' '$REX_BLOCK' '$session'" \
     -group "claude-$REX_BLOCK" >/dev/null 2>&1
 else
-  "$TN" -title 'Claude Code' -message "$msg" "${sound_args[@]}" >/dev/null 2>&1
+  "$TN" -title 'Claude Code' -message "$msg" ${sound_args[@]+"${sound_args[@]}"} >/dev/null 2>&1
 fi
