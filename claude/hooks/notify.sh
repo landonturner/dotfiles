@@ -21,10 +21,27 @@ if [ "$sound" = none ]; then
   sound_args=()
 fi
 
+# Send with terminal-notifier; if it fails (missing, or macOS refuses it
+# notification permission, as with the ad-hoc-signed Homebrew build on
+# macOS 26), fall back to osascript. The fallback banner has no click action.
+tn() {
+  "$TN" "$@" >/dev/null 2>&1 && return 0
+  osascript - "$msg" "${label:-}" "$sound" >/dev/null 2>&1 <<'APPLESCRIPT'
+on run argv
+  set {m, sub, snd} to argv
+  if snd is "none" then
+    display notification m with title "Claude Code" subtitle sub
+  else
+    display notification m with title "Claude Code" subtitle sub sound name snd
+  end if
+end run
+APPLESCRIPT
+}
+
 if [ -n "${TMUX_PANE:-}" ]; then
   target=$("$TMUX" display-message -p -t "$TMUX_PANE" '#S:#I' 2>/dev/null)
   label=$("$TMUX" display-message -p -t "$TMUX_PANE" '#S:#I #W' 2>/dev/null)
-  "$TN" \
+  tn \
     -title 'Claude Code' \
     -subtitle "$label" \
     -message "$msg" \
@@ -50,7 +67,7 @@ elif [ -n "${REX_BLOCK:-}" ]; then
   if [ -n "$pane_title" ]; then
     label="${label:+$label · }$pane_title"
   fi
-  "$TN" \
+  tn \
     -title 'Claude Code' \
     -subtitle "${label:-Rex}" \
     -message "$msg" \
@@ -58,5 +75,5 @@ elif [ -n "${REX_BLOCK:-}" ]; then
     -execute "'$HOME/.claude/hooks/rex-jump.sh' '$REX_BLOCK' '$session'" \
     -group "claude-$REX_BLOCK" >/dev/null 2>&1
 else
-  "$TN" -title 'Claude Code' -message "$msg" ${sound_args[@]+"${sound_args[@]}"} >/dev/null 2>&1
+  tn -title 'Claude Code' -message "$msg" ${sound_args[@]+"${sound_args[@]}"} >/dev/null 2>&1
 fi
