@@ -10,11 +10,6 @@ ln -s ${DIR}/zshrc ~/.zshrc
 ln -s ${DIR}/vim ~/.vim
 ln -s ${DIR}/vimrc ~/.vimrc
 
-# Claude Code notification hooks (referenced from ~/.claude/settings.json)
-mkdir -p ~/.claude/hooks
-ln -sf ${DIR}/claude/hooks/notify.sh ~/.claude/hooks/notify.sh
-ln -sf ${DIR}/claude/hooks/rex-jump.sh ~/.claude/hooks/rex-jump.sh
-
 vim +PlugInstall +qall
 
 ln -s ${DIR}/vim/plugged/vim-colors-solarized/colors/solarized.vim ${DIR}/vim/colors/solarized.vim
