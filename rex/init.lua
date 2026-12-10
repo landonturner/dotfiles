@@ -1,7 +1,8 @@
 -- Migrated from ~/.tmux.conf (prefix ^a) and Ghostty config.
 
--- Pass the prefix through to programs that use it themselves.
-rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
+-- Toggle back to where you were, like screen/tmux's `bind ^a last-window`
+-- (.tmux.conf:52). ctrl+a>a still sends a literal ctrl+a (see below).
+rex.bind("ctrl+a>ctrl+a", "client.navigate.back")
 
 -- Splits (.tmux.conf:3-11)
 rex.bind("ctrl+a>s", "pane.split", { direction = "down" })
