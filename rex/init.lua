@@ -54,36 +54,54 @@ rex.bind("ctrl+a>c", "client.tab.new")
 rex.bind("ctrl+a>[", "pane.copy_mode.enter")
 rex.bind("ctrl+a>/", "client.find.open")
 
--- gh-dash in a floating pane, started in the focused pane's directory
-rex.action{
-  name  = "gh_dash",
-  title = "GitHub Dashboard (gh-dash)",
-  run   = function(ctx, args)
-    local cwd
-    if ctx.block_id then
-      local ok, b = pcall(rex.block, ctx.block_id)
-      if ok and b then
-        local r = b:pwd{}
-        if type(r) == "table" then cwd = r.pwd or r.path or r.cwd end
-      end
+-- Zoom (tmux prefix z)
+rex.bind("ctrl+a>z", "pane.zoom")
+
+-- gh-dash in a floating pane, started in the focused pane's directory.
+-- Loaded only on machines where the gh-dash extension is installed.
+local function gh_dash_installed()
+  local ok, found = pcall(function()
+    local data = os.getenv("XDG_DATA_HOME") or (os.getenv("HOME") .. "/.local/share")
+    local dir = data .. "/gh/extensions/gh-dash/"
+    for _, f in ipairs({ "manifest.yml", "gh-dash" }) do
+      local h = io.open(dir .. f, "r")
+      if h then h:close() return true end
     end
-    local _, err = rex.session.new_layer{
-      bounds = { 0.05, 0.05, 0.9, 0.9 },
-      focus  = true,
-      layout = rex.layout.block{
-        flavor  = "com.superlogical.terminal.shell",
-        label   = "gh-dash",
-        options = {
-          command = { "gh", "dash" },
-          cwd     = cwd,
-          env     = { GH_HOST = "git.corp.tanium.com" },
+    return false
+  end)
+  return ok and found
+end
+if gh_dash_installed() then
+  rex.action{
+    name  = "gh_dash",
+    title = "GitHub Dashboard (gh-dash)",
+    run   = function(ctx, args)
+      local cwd
+      if ctx.block_id then
+        local ok, b = pcall(rex.block, ctx.block_id)
+        if ok and b then
+          local r = b:pwd{}
+          if type(r) == "table" then cwd = r.pwd or r.path or r.cwd end
+        end
+      end
+      local _, err = rex.session.new_layer{
+        bounds = { 0.05, 0.05, 0.9, 0.9 },
+        focus  = true,
+        layout = rex.layout.block{
+          flavor  = "com.superlogical.terminal.shell",
+          label   = "gh-dash",
+          options = {
+            command = { "gh", "dash" },
+            cwd     = cwd,
+            env     = { GH_HOST = "git.corp.tanium.com" },
+          },
         },
-      },
-    }
-    if err ~= nil then error(err, 0) end
-  end,
-}
-rex.bind("ctrl+a>g", "gh_dash")
+      }
+      if err ~= nil then error(err, 0) end
+    end,
+  }
+  rex.bind("ctrl+a>g", "gh_dash")
+end
 require("rexdiff")
 
 -- rexdiff, guarded: rexdiff stuck on an error (such as outside a git repo)
