@@ -58,6 +58,9 @@ rex.bind("ctrl+a>/", "client.find.open")
 -- Zoom (tmux prefix z)
 rex.bind("ctrl+a>z", "pane.zoom")
 
+-- Balance splits (tmux `select-layout -E`)
+rex.bind("ctrl+a>=", "pane.balance")
+
 -- gh-dash in a floating pane, started in the focused pane's directory.
 -- Loaded only on machines where the gh-dash extension is installed.
 local function gh_dash_installed()
